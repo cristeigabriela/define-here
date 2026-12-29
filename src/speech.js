@@ -1,4 +1,4 @@
-/** Pure helpers for picking a natural English voice and chunking long cards for Chrome TTS. */
+/** Pure helpers for choosing a voice and chunking cards for Chrome TTS. */
 
 const MAX_SPEECH_CHARS = 4000;
 const MAX_CHUNK_CHARS = 220;
@@ -17,6 +17,16 @@ export function pickEnglishVoice(voices) {
   if (googleEnUs) return googleEnUs.voiceName;
   const googleEn = voices.find(voice => /^Google /i.test(voice?.voiceName ?? "") && /^en\b/i.test(voice?.lang ?? ""));
   return googleEn?.voiceName;
+}
+
+export function pickSpeechVoice(voices, language) {
+  if (language === "pt") {
+    const brazilianVoices = voices.filter(voice => voice.lang?.toLowerCase() === "pt-br");
+    const voice = brazilianVoices.find(voice => /^Google /i.test(voice.voiceName)) ?? brazilianVoices[0];
+    return voice?.voiceName ? { lang: "pt-BR", voiceName: voice.voiceName } : { lang: "pt-BR" };
+  }
+  const voiceName = pickEnglishVoice(voices);
+  return voiceName ? { lang: "en-US", voiceName } : { lang: "en-US" };
 }
 
 /**

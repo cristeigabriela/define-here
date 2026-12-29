@@ -15,9 +15,10 @@ const form = document.getElementById("form");
 const input = document.getElementById("key");
 const save = document.getElementById("save");
 const status = document.getElementById("status");
+const language = document.getElementById("lookup-language");
 
-const [{ theme: savedTheme }, { key: savedKey }] = await Promise.all([
-  chrome.storage.sync.get("theme"),
+const [{ theme: savedTheme, lookupLanguage }, { key: savedKey }] = await Promise.all([
+  chrome.storage.sync.get(["theme", "lookupLanguage"]),
   chrome.storage.local.get("key"),
 ]);
 
@@ -25,6 +26,8 @@ const initialTheme = Object.hasOwn(THEME_LABELS, savedTheme) ? savedTheme : "mat
 const initialRadio = themeGroup.querySelector(`input[value="${initialTheme}"]`);
 if (initialRadio) initialRadio.checked = true;
 input.value = savedKey ?? "";
+language.value = lookupLanguage === "en" || lookupLanguage === "pt" ? lookupLanguage : "auto";
+language.addEventListener("change", () => chrome.storage.sync.set({ lookupLanguage: language.value }));
 
 themeGroup.addEventListener("change", async event => {
   const value = event.target?.value;

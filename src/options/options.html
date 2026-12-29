@@ -39,6 +39,13 @@
 
       <section aria-labelledby="key-heading">
         <h2 id="key-heading">Dictionary source</h2>
+        <label for="lookup-language">Lookup language</label>
+        <select id="lookup-language" aria-describedby="lookup-language-help">
+          <option value="auto">Automatic</option>
+          <option value="en">English</option>
+          <option value="pt" lang="pt">Português</option>
+        </select>
+        <p id="lookup-language-help" class="help">Automatic uses the text around the word. You can always switch languages on the card.</p>
         <form id="form">
           <label for="key">Merriam-Webster key (optional)</label>
           <div class="row">
@@ -47,7 +54,7 @@
           </div>
           <p id="status" class="status" role="status"></p>
           <p id="help" class="help">
-            Definitions come from Wiktionary until you add a key. For Merriam-Webster's, <a
+            English definitions come from Wiktionary until you add a key. For Merriam-Webster's, <a
             href="https://dictionaryapi.com/register/index" target="_blank" rel="noreferrer">register for a free key</a>
             and choose <b>Collegiate Dictionary</b>. The key stays in this browser and is only sent to Merriam-Webster.
           </p>

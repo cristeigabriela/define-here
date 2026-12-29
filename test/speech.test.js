@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { pickEnglishVoice, splitSpeechChunks } from "../src/speech.js";
+import { pickEnglishVoice, pickSpeechVoice, splitSpeechChunks } from "../src/speech.js";
 
 test("pickEnglishVoice prefers Google US English over other voices", () => {
   const voice = pickEnglishVoice([
@@ -18,6 +18,10 @@ test("pickEnglishVoice returns undefined when no Google English voice is install
     { voiceName: "Google Deutsch", lang: "de-DE" },
   ]);
   assert.equal(voice, undefined);
+});
+
+test("Portuguese lookup speech requests a Brazilian Portuguese voice", () => {
+  assert.deepEqual(pickSpeechVoice([], "pt"), { lang: "pt-BR" }, "Chrome gets a Portuguese language even without a named voice");
 });
 
 test("splitSpeechChunks keeps short text as a single chunk", () => {

@@ -14,7 +14,8 @@
 
 import { lookUpFree } from "./free-dictionary.js";
 import { isAllowedAudioUrl, lookUp } from "./merriam-webster.js";
-import { pickEnglishVoice, splitSpeechChunks } from "./speech.js";
+import { lookUpPortuguese, portuguesePage } from "./portuguese-dictionary.js";
+import { pickSpeechVoice, splitSpeechChunks } from "./speech.js";
 
 const DEFINE_WORD = "define-word";
 const DEFINE_SELECTION = "define-selection";
@@ -23,6 +24,7 @@ const PAGES = ["http://*/*", "https://*/*"];
 
 /** Where each dictionary's site keeps a word. */
 const PAGE_URLS = {
+  "wiktionary-pt": portuguesePage,
   "merriam-webster": word => `https://www.merriam-webster.com/dictionary/${encodeURIComponent(word)}`,
   "cambridge": word => {
     const slug = word.toLowerCase().replaceAll(" ", "-");
@@ -102,8 +104,7 @@ chrome.runtime.onMessage.addListener((message, _sender, reply) => {
         reply({ kind: "not-found" });
         return;
       }
-      chrome.storage.local.get("key")
-        .then(({ key }) => (key ? lookUp(message.word, key) : lookUpFree(message.word)))
+      lookupDefinition(message.word, message.language)
         .catch(() => ({ kind: "unavailable" }))
         .then(reply);
       // Keeps the reply channel open until the lookup answers.
@@ -112,7 +113,7 @@ chrome.runtime.onMessage.addListener((message, _sender, reply) => {
       playSound(message.audioUrl).then(reply, () => reply({ kind: "failed" }));
       return true;
     case "speak":
-      speakText(message.text).then(reply, () => reply({ kind: "failed" }));
+      speakText(message.text, message.language).then(reply, () => reply({ kind: "failed" }));
       return true;
     case "stop-speaking":
       chrome.tts.stop();
@@ -134,52 +135,61 @@ chrome.runtime.onMessage.addListener((message, _sender, reply) => {
   }
 });
 
-/** Set while the sound page is being created, so two quick clicks don't both create it. */
-let creatingSoundPage = null;
+async function lookupDefinition(word, language) {
+  if (language === "pt") {
+    return lookUpPortuguese(word, (html, word, responseUrl) =>
+      sendOffscreen({ type: "parse-portuguese", html, word, responseUrl }));
+  }
+  const { key } = await chrome.storage.local.get("key");
+  return key ? lookUp(word, key) : lookUpFree(word);
+}
 
-async function ensureSoundPage() {
-  if (creatingSoundPage) await creatingSoundPage;
+/** Holds the shared document's setup promise while Chrome is starting it. */
+let openingOffscreenPage = null;
+
+async function openOffscreenPage() {
   const open = await chrome.runtime.getContexts({ contextTypes: ["OFFSCREEN_DOCUMENT"] });
   if (open.length > 0) return;
 
-  creatingSoundPage ??= chrome.offscreen.createDocument({
+  await chrome.offscreen.createDocument({
     url: SOUND_PAGE,
-    reasons: ["AUDIO_PLAYBACK"],
-    justification: "Plays a word's pronunciation.",
-  }).finally(() => { creatingSoundPage = null; });
-  await creatingSoundPage;
+    reasons: ["AUDIO_PLAYBACK", "DOM_PARSER"],
+    justification: "Plays a pronunciation or extracts definitions from Portuguese Wiktionary.",
+  });
 }
 
 async function playSound(audioUrl) {
   // The address arrives from a web page's process, so it only gets to pick Merriam-Webster's own recordings.
   if (!isAllowedAudioUrl(audioUrl)) return { kind: "failed" };
+  return sendOffscreen({ type: "play-sound", url: audioUrl });
+}
 
-  await ensureSoundPage();
+async function sendOffscreen(message) {
+  const ensurePage = () => openingOffscreenPage ??= openOffscreenPage().finally(() => { openingOffscreenPage = null; });
+  await ensurePage();
   try {
-    return await chrome.runtime.sendMessage({ type: "play-sound", url: audioUrl });
+    return await chrome.runtime.sendMessage(message);
   } catch {
     // Chrome closes an idle audio offscreen document after 30 s, which can race with a click.
-    await ensureSoundPage();
-    return chrome.runtime.sendMessage({ type: "play-sound", url: audioUrl });
+    await ensurePage();
+    return chrome.runtime.sendMessage(message);
   }
 }
 
-/** Reads a word or definition card aloud with Chrome's built-in TTS, preferring Google US English over slow SAPI5. */
-async function speakText(rawText) {
+async function speakText(rawText, language) {
   const chunks = splitSpeechChunks(rawText);
   if (chunks.length === 0) return { kind: "failed" };
 
   const voices = await chrome.tts.getVoices().catch(() => []);
-  const voiceName = pickEnglishVoice(voices);
-  const firstAttempt = await speakChunks(chunks, voiceName);
-  if (firstAttempt.kind === "failed" && voiceName) {
-    // Offline or remote TTS hiccup: fall back to the local OS English voice.
-    return speakChunks(chunks, undefined);
+  const voice = pickSpeechVoice(voices, language);
+  const firstAttempt = await speakChunks(chunks, voice);
+  if (firstAttempt.kind === "failed" && voice.voiceName) {
+    return speakChunks(chunks, { lang: voice.lang });
   }
   return firstAttempt;
 }
 
-function speakChunks(chunks, voiceName) {
+function speakChunks(chunks, voice) {
   return new Promise(resolve => {
     let settled = false;
     const finish = kind => {
@@ -191,9 +201,8 @@ function speakChunks(chunks, voiceName) {
     const lastIndex = chunks.length - 1;
     for (let i = 0; i < chunks.length; i++) {
       const options = {
-        lang: "en-US",
+        ...voice,
         enqueue: i > 0,
-        ...(voiceName ? { voiceName } : {}),
         onEvent: event => {
           if (event.type === "error") {
             chrome.tts.stop();

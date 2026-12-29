@@ -31,15 +31,21 @@ Requires Chrome 128 or newer. No build step.
 
 ## Dictionary sources
 
-**Wiktionary** definitions come through [Free Dictionary API](https://dictionaryapi.dev/). The card links to the Wiktionary entry, and the footer opens the word on Merriam-Webster or Cambridge.
+**English and Portuguese.** Define Here uses the language of the text around the word, including individual comments on mixed-language pages. Switch the dictionary from the **EN / PT** control on the card, or set a default in Settings.
+
+**English** definitions come from Wiktionary through [Free Dictionary API](https://dictionaryapi.dev/). The card links to the Wiktionary entry, and the footer opens the word on Merriam-Webster or Cambridge.
+
+**Portuguese** definitions come from [Wikcionário](https://pt.wiktionary.org/). The card shows definitions in Portuguese and requests a Brazilian Portuguese voice for read-aloud.
 
 **Merriam-Webster is optional.** [Register for a free Collegiate Dictionary key](https://dictionaryapi.com/register/index) and save it in Settings. Its definitions then replace Wiktionary's, and the speaker uses a recorded pronunciation when available. The free key is for noncommercial use and allows up to 1,000 queries per day.
 
 ## Privacy and permissions
 
-**Define Here doesn't keep a lookup history.** When you ask for a definition, the extension sends the word or phrase to the selected dictionary provider. The optional Merriam-Webster key is stored locally and sent only to Merriam-Webster. Chrome sync stores the theme choice, not the key.
+**Define Here doesn't keep a lookup history.** Language detection runs in Chrome on your device. Only the word or phrase you look up goes to the selected dictionary provider, not the surrounding text.
 
-**Read-aloud may use an online voice.** When Chrome's Google US English voice is available, Chrome may send the text being spoken to Google for speech synthesis. The extension requests speech only when you click an audio control.
+The optional Merriam-Webster key is stored locally and sent only to Merriam-Webster. Chrome sync stores theme and language choices, not the key.
+
+**Read-aloud may use an online voice.** When Chrome uses an online voice, it may send the text being spoken to the voice provider for speech synthesis. The extension requests speech only when you click an audio control.
 
 <details>
 <summary>What Chrome permissions are used for</summary>
@@ -48,9 +54,9 @@ Requires Chrome 128 or newer. No build step.
 |---|---|
 | Site access and `scripting` | Show the card on web pages, including tabs that were open before installation or reload. |
 | `contextMenus` | Add **Define** to the right-click menu. |
-| `storage` | Save the theme and optional dictionary key. |
+| `storage` | Save the theme, lookup language, and optional dictionary key. |
 | `tts` | Pronounce words and read definitions with Chrome's text-to-speech engine. |
-| `offscreen` | Play Merriam-Webster recordings even when a page blocks external audio. |
+| `offscreen` | Extract definitions from Portuguese Wiktionary and play Merriam-Webster recordings. |
 
 </details>
 

@@ -13,12 +13,12 @@ const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1
 /**
  * Where a panel points. `rect` is asked again on every move, so the panel follows its word.
  *
- * @typedef {{rect: () => DOMRect, node: Node | null}} Anchor
+ * @typedef {{rect: () => DOMRect, node: Node | null, offset?: number}} Anchor
  */
 
 /** @returns {Anchor} */
 function anchorToRange(range) {
-  return { rect: () => range.getClientRects()[0] ?? new DOMRect(), node: range.startContainer };
+  return { rect: () => range.getClientRects()[0] ?? new DOMRect(), node: range.startContainer, offset: range.startOffset };
 }
 
 /** For text boxes, whose selected text has no position a script can read. @returns {Anchor} */

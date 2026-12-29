@@ -112,6 +112,16 @@ svg { display: block; width: 1.1em; height: 1.1em; fill: none; stroke: currentCo
   align-items: center;
   gap: 0.15em;
 }
+.reading { display: contents; }
+.card-language {
+  color: var(--text);
+  background: var(--back);
+  border: 1px solid var(--muted);
+  border-radius: 5px;
+  font: 600 0.8em system-ui, sans-serif;
+  padding: 0.2em;
+  cursor: pointer;
+}
 .icon {
   flex: none;
   padding: 0.38em;

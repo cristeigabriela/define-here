@@ -1,0 +1,5 @@
+{
+  "portuguese": { "isReliable": true, "languages": [{ "language": "pt", "percentage": 99 }] },
+  "short": { "isReliable": false, "languages": [{ "language": "pt", "percentage": 100 }] },
+  "mixed": { "isReliable": true, "languages": [{ "language": "pt", "percentage": 55 }, { "language": "en", "percentage": 45 }] }
+}

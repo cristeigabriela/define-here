@@ -10,6 +10,7 @@ const ICONS = {
 };
 
 const PAGE_NAMES = {
+  "wiktionary-pt": "Wikcionário",
   "merriam-webster": "Merriam-Webster",
   "cambridge": "Cambridge",
 };
@@ -37,46 +38,64 @@ function icon(name) {
  *
  * @param {string} word
  * @param {Anchor} anchor
+ * @param {"en" | "pt"} [initialLanguage] - keeps spelling suggestions in the selected dictionary
  */
-async function openCard(word, anchor) {
+async function openCard(word, anchor, initialLanguage) {
   const { titleGroup, headActions, body, panel, setFooter, announce } = openEmptyCard(word, anchor);
-  body.ariaBusy = "true";
-  body.append(...["", "", ""].map(() => make("div", { className: "bar", ariaHidden: "true" })));
-  announce(`Looking up ${word}`);
-  setFooter(...pageButtons(word));
-
-  const speech = createSpeechController(panel, announce);
-  const pronounce = makePronounceButton(word, () => "", speech);
-  titleGroup.append(pronounce.element);
-
-  const result = await ask({ type: "look-up", word });
-  // The card may have been closed, or replaced by another word's, while the answer was on its way.
+  const showLoading = () => {
+    body.ariaBusy = "true";
+    body.replaceChildren(...["", "", ""].map(() => make("div", { className: "bar", ariaHidden: "true" })));
+    announce(`Looking up ${word}`);
+  };
+  showLoading();
+  let language = initialLanguage ?? await lookupLanguage(anchor, word);
   if (Panel.current !== panel) return;
 
-  body.ariaBusy = "false";
-  const openWord = other => openCard(other, anchor);
+  const speech = createSpeechController(panel, announce, () => language);
+  const pronounce = makePronounceButton(word, "", speech);
+  const reading = make("span", { className: "reading" });
+  const selectLanguage = make("select", { className: "card-language", ariaLabel: "Dictionary language" },
+    make("option", { value: "en", textContent: "EN", ariaLabel: "English" }),
+    make("option", { value: "pt", textContent: "PT", ariaLabel: "Portuguese" }));
+  selectLanguage.value = language;
+  headActions.prepend(selectLanguage, reading);
+  titleGroup.append(pronounce.element);
+  let lookup = 0;
 
-  // Use the primary entry's Merriam-Webster recording for the header speaker when one exists.
-  const primaryAudioUrl = result.kind === "entries" ? (result.entries[0]?.audioUrl ?? "") : "";
-  pronounce.setAudioUrl(primaryAudioUrl);
-
-  if (result.kind === "entries") {
-    const readText = buildSpeechText(word, result.entries);
-    headActions.prepend(makeReadAllButton(readText, speech));
-  }
-
-  body.replaceChildren(...describe(result, word, openWord, announce, primaryAudioUrl));
-  announce(statusSummary(result, word));
-
-  // Merriam-Webster's credit is already a link to its page, so only Cambridge needs a button beside it.
-  if (result.source?.name === "merriam-webster") {
-    const credit = merriamWebsterCredit(word, panel.theme);
-    panel.onThemeChange(nextTheme => credit.updateLogo(nextTheme));
-    setFooter(credit.element, pageButton("cambridge", word));
-  } else {
+  async function load(selected) {
+    const request = ++lookup;
+    language = selected;
+    titleGroup.firstElementChild.lang = language;
+    pronounce.setAudioUrl("");
+    reading.replaceChildren();
     panel.onThemeChange(null);
-    setFooter(...pageButtons(word));
+    setFooter(...pageButtons(word, language));
+    showLoading();
+
+    const result = await ask({ type: "look-up", word, language: selected });
+    // A late answer must not replace the results of a newer language choice.
+    if (Panel.current !== panel || request !== lookup) return;
+
+    body.ariaBusy = "false";
+    const primaryAudioUrl = result.kind === "entries" ? (result.entries[0]?.audioUrl ?? "") : "";
+    pronounce.setAudioUrl(primaryAudioUrl);
+    if (result.kind === "entries") reading.append(makeReadAllButton(buildSpeechText(word, result.entries), speech));
+    body.replaceChildren(...describe(result, word, other => openCard(other, anchor, selected), announce, primaryAudioUrl));
+    body.querySelectorAll(".entry").forEach(entry => { entry.lang = selected; });
+    announce(statusSummary(result, word));
+
+    if (result.source?.name === "merriam-webster") {
+      const credit = merriamWebsterCredit(word, panel.theme);
+      panel.onThemeChange(nextTheme => credit.updateLogo(nextTheme));
+      setFooter(credit.element, pageButton("cambridge", word));
+    }
   }
+
+  selectLanguage.addEventListener("change", () => {
+    speech.stop();
+    load(selectLanguage.value);
+  });
+  await load(language);
 }
 
 /** Opens a card that only says something, for when there's no word to look up. */
@@ -124,7 +143,7 @@ function openEmptyCard(title, anchor) {
 }
 
 /** Coordinates TTS across the pronounce and read-card buttons so only one speaks at a time and closing stops it. */
-function createSpeechController(panel, announce) {
+function createSpeechController(panel, announce, getLanguage) {
   let activeReset = null;
   let speaking = false;
   let turn = 0;
@@ -157,7 +176,7 @@ function createSpeechController(panel, announce) {
     activeReset = onEnd;
     onStart();
 
-    const result = await ask({ type: "speak", text });
+    const result = await ask({ type: "speak", text, language: getLanguage() });
     if (myTurn === turn) {
       speaking = false;
       activeReset = null;
@@ -384,8 +403,9 @@ function wiktionaryCredit({ page, license }) {
     make("a", { href: page, target: "_blank", rel: "noreferrer", textContent: text }));
 }
 
-function pageButtons(word) {
-  return Object.keys(PAGE_NAMES).map(dictionary => pageButton(dictionary, word));
+function pageButtons(word, language) {
+  const dictionaries = language === "pt" ? ["wiktionary-pt"] : ["merriam-webster", "cambridge"];
+  return dictionaries.map(dictionary => pageButton(dictionary, word));
 }
 
 function pageButton(dictionary, word) {

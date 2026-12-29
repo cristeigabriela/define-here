@@ -1,0 +1,26 @@
+[
+  {
+    "meta": { "id": "test:1", "stems": ["test", "tests"], "offensive": false },
+    "hom": 1,
+    "hwi": { "hw": "test", "prs": [{ "mw": "ˈtest", "sound": { "audio": "test0001", "ref": "c", "stat": "1" } }] },
+    "fl": "noun",
+    "shortdef": [
+      "a means of testing: such as",
+      "a positive result in such a test",
+      "a result or value determined by testing"
+    ]
+  },
+  {
+    "meta": { "id": "test:2", "stems": ["test", "tested", "testing", "tests"], "offensive": false },
+    "hom": 2,
+    "hwi": { "hw": "test" },
+    "fl": "verb",
+    "shortdef": ["to put to test or proof : try", "to undergo a test"]
+  },
+  {
+    "meta": { "id": "test bed", "stems": ["test bed", "test beds"], "offensive": false },
+    "hwi": { "hw": "test bed" },
+    "fl": "noun",
+    "shortdef": ["a vehicle (such as an airplane) used for testing new equipment"]
+  }
+]

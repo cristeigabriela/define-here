@@ -1,0 +1,64 @@
+[
+  {
+    "word": "battled",
+    "phonetics": [],
+    "meanings": [
+      {
+        "partOfSpeech": "verb",
+        "definitions": [
+          {
+            "definition": "To join in battle; to contend in fight",
+            "synonyms": [],
+            "antonyms": [],
+            "example": "Scientists always battle over theories."
+          },
+          {
+            "definition": "To fight or struggle; to enter into a battle with.",
+            "synonyms": [],
+            "antonyms": [],
+            "example": "She has been battling cancer for years."
+          }
+        ],
+        "synonyms": [],
+        "antonyms": []
+      },
+      {
+        "partOfSpeech": "verb",
+        "definitions": [
+          {
+            "definition": "To nourish; feed.",
+            "synonyms": [],
+            "antonyms": []
+          },
+          {
+            "definition": "To render (for example soil) fertile or fruitful",
+            "synonyms": [],
+            "antonyms": []
+          }
+        ],
+        "synonyms": [],
+        "antonyms": []
+      },
+      {
+        "partOfSpeech": "adjective",
+        "definitions": [
+          {
+            "definition": "Battlemented",
+            "synonyms": [],
+            "antonyms": []
+          }
+        ],
+        "synonyms": [],
+        "antonyms": []
+      }
+    ],
+    "license": {
+      "name": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    "sourceUrls": [
+      "https://en.wiktionary.org/wiki/battle",
+      "https://en.wiktionary.org/wiki/battled"
+    ]
+  }
+]

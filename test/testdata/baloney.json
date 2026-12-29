@@ -1,0 +1,10 @@
+[
+  {
+    "meta": { "id": "baloney:1", "stems": ["baloney", "baloneys"], "offensive": false },
+    "hom": 1,
+    "hwi": { "hw": "ba*lo*ney", "prs": [{ "mw": "bə-ˈlō-nē", "sound": { "audio": "bologn01", "ref": "c", "stat": "1" } }] },
+    "fl": "noun",
+    "cxs": [{ "cxl": "less common spelling of", "cxtis": [{ "cxt": "bologna" }] }],
+    "shortdef": []
+  }
+]

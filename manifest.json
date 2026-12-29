@@ -1,0 +1,46 @@
+{
+  "manifest_version": 3,
+  "name": "Define Here — Simple Dictionary",
+  "short_name": "Define Here",
+  "version": "0.2.0",
+  "description": "Define any word right where you read it: right-click, double-click, or press Alt+Shift+D.",
+  "minimum_chrome_version": "128",
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "action": { "default_title": "Define Here settings" },
+  "options_ui": { "page": "src/options/options.html", "open_in_tab": true },
+  "commands": {
+    "define-selection": {
+      "suggested_key": { "default": "Alt+Shift+D" },
+      "description": "Define the selected word or phrase"
+    }
+  },
+  "permissions": ["contextMenus", "offscreen", "scripting", "storage", "tts"],
+  "host_permissions": ["http://*/*", "https://*/*"],
+  "background": { "service_worker": "src/background.js", "type": "module" },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "all_frames": true,
+      "js": [
+        "src/content/words.js",
+        "src/content/theme.js",
+        "src/content/styles.js",
+        "src/content/panel.js",
+        "src/content/card.js",
+        "src/content/main.js"
+      ]
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["images/*.png"],
+      "matches": ["http://*/*", "https://*/*"],
+      "use_dynamic_url": true
+    }
+  ]
+}

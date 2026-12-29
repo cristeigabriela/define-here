@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Define Here settings</title>
+    <link rel="icon" href="../../icons/48.png">
+    <link rel="stylesheet" href="options.css">
+  </head>
+  <body>
+    <main>
+      <h1><img src="../../icons/128.png" alt="" width="32" height="32"> Define Here</h1>
+
+      <section aria-labelledby="theme-heading">
+        <h2 id="theme-heading">Card theme</h2>
+        <fieldset id="theme-group" class="theme-group">
+          <legend class="sr-only">Card theme</legend>
+          <label class="theme-option">
+            <input type="radio" name="theme" value="match-page" checked>
+            <span>Match page</span>
+          </label>
+          <label class="theme-option">
+            <input type="radio" name="theme" value="match-system">
+            <span>Match system</span>
+          </label>
+          <label class="theme-option">
+            <input type="radio" name="theme" value="light">
+            <span>Light</span>
+          </label>
+          <label class="theme-option">
+            <input type="radio" name="theme" value="dark">
+            <span>Dark</span>
+          </label>
+        </fieldset>
+        <p id="theme-help" class="help">
+          <b>Match page</b> reads the background behind the word so the card matches the page you're reading.
+        </p>
+        <p id="theme-status" class="status" role="status"></p>
+      </section>
+
+      <section aria-labelledby="key-heading">
+        <h2 id="key-heading">Dictionary source</h2>
+        <form id="form">
+          <label for="key">Merriam-Webster key (optional)</label>
+          <div class="row">
+            <input id="key" type="password" autocomplete="off" spellcheck="false" aria-describedby="help status">
+            <button id="save">Save</button>
+          </div>
+          <p id="status" class="status" role="status"></p>
+          <p id="help" class="help">
+            Definitions come from Wiktionary until you add a key. For Merriam-Webster's, <a
+            href="https://dictionaryapi.com/register/index" target="_blank" rel="noreferrer">register for a free key</a>
+            and choose <b>Collegiate Dictionary</b>. The key stays in this browser and is only sent to Merriam-Webster.
+          </p>
+        </form>
+      </section>
+
+      <section aria-labelledby="usage-heading">
+        <h2 id="usage-heading">How to use it</h2>
+        <ul>
+          <li><b>Right-click a word</b> and choose <b>Define word</b>.</li>
+          <li><b>Double-click a word</b> and press the <b>Define</b> button above it.</li>
+          <li><b>Select a word or short phrase</b>, then right-click and choose <b>Define</b> or press <kbd>Alt+Shift+D</kbd>.</li>
+        </ul>
+        <p class="help">You can change the keyboard shortcut at <code>chrome://extensions/shortcuts</code>.</p>
+      </section>
+    </main>
+    <script type="module" src="options.js"></script>
+  </body>
+</html>

@@ -1,4 +1,4 @@
-# <img src="icons/32.png" width="32" height="32" alt=""> Define Here
+# <img src="icons/32.png" width="32" height="32" align="absmiddle" alt=""> Define Here
 
 **Look up words without leaving the page you're reading.** Define Here opens a small dictionary card next to the word. No account or API key needed.
 
